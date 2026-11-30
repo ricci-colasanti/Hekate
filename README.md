@@ -165,31 +165,32 @@ Create a new folder and save these two files inside it.
 
 ```csv
 person_id,age,sex,area_id,alive
-1,25,F,1,true
-2,30,M,1,true
-3,45,F,1,true
-4,68,M,1,true
-5,82,F,1,true
-6,2,M,1,true
-7,15,F,1,true
-8,35,M,1,true
-9,55,F,1,true
-10,70,M,1,true
+i01,25,F,1,true
+i02,30,M,1,true
+i03,45,F,1,true
+i04,68,M,1,true
+i05,82,F,1,true
+i06,2,M,1,true
+i07,15,F,1,true
+i08,35,M,1,true
+i09,55,F,1,true
+i10,70,M,1,true
 ```
 
-**`config.yaml`** — an aging + income + mortality model. It uses three of Hekate's built-in statistical functions: `linear_predict`, `normal_draw`, and `bernoulli_draw`.
+**`config.yaml`** — an aging + income + mortality model. `.
 
 ```yaml
 simulation:
   iterations: 5
   population_file: "population.csv"
-  output_file: "output.csv"
-  random_seed: 42
+  output_file: output.csv"
+  random_seed: 11142
   verbose: true
   id_column: "person_id"
 
 models:
-  - name: "aging"
+  # Model 1: Age increment (runs first)
+  - name: "age_increment"
     type: "lua_model"
     priority: 1
     enabled: true
@@ -198,31 +199,40 @@ models:
       script: |
         function transition(population, params)
           for _, person in ipairs(population) do
-            if person.alive == true or person.alive == "true" then
-              person.age = (tonumber(person.age) or 0) + 1
+            if person.alive == true then
+              person.age = person.age + 1
             end
           end
           return population
         end
 
+  # Model 2: Mortality (runs second)
   - name: "mortality"
     type: "lua_model"
     priority: 2
     enabled: true
-    description: "Age-based mortality"
+    description: "Age-specific mortality: 0.1% for under 30, 5% for 30+"
     parameters:
       script: |
         function transition(population, params)
           for _, person in ipairs(population) do
-            if person.alive == true or person.alive == "true" then
-              local age = tonumber(person.age) or 40
-              if hekate_stats.logistic_draw(-6.0, 0.09, age) then
+            if person.alive == true then
+              local age = person.age
+              local prob = 0
+              
+              if age < 30 then
+                prob = 0.001
+              else
+                prob = 0.05
+              end
+              if math.random() < prob then
                 person.alive = false
               end
             end
           end
           return population
         end
+
 ```
 
 > **Note on `id_column`:** Hekate requires you to specify an ID column that contains unique values for each individual. This determines the order of rows in the output CSV, making results easier to compare across runs. It must match a column in your CSV exactly.
@@ -248,73 +258,95 @@ hekate-windows-amd64.exe config.yaml
 You should see something like this:
 
 ```
-═══ Hekate: Microsimulation Engine ═══
-Iterations: 5
-Population file: population.csv
-ID column: person_id
-Mode: BULK (load all into memory)
-Random seed: 42
-Models loaded: 2
-Enabled models: 2
-  - aging (priority: 1)
-  - mortality (priority: 2)
-
-════════════════════════════════════════════════════════
-  Lua Script Pre-Flight Validation
-════════════════════════════════════════════════════════
-
-  ✅ aging                          (priority: 1)
-  ✅ mortality                      (priority: 2)
-
-════════════════════════════════════════════════════════
-  ✅ All 2 models validated successfully
-════════════════════════════════════════════════════════
-
-════════════════════════════════════════════════════════
-  Runtime Validation: Column Names vs CSV
-════════════════════════════════════════════════════════
-
-  CSV columns: person_id, age, sex, area_id, alive
-
-  ✅ aging                          (priority: 1)
-  ✅ mortality                      (priority: 2)
-
-════════════════════════════════════════════════════════
-  ✅ All 2 models reference valid columns
-════════════════════════════════════════════════════════
-
+2026/11/23 14:48:13 ═══ Hekate: Microsimulation Engine ═══
+2026/11/23 14:48:13 Iterations: 5
+2026/11/23 14:48:13 Population file: population.csv
+2026/11/23 14:48:13 ID column: person_id
+2026/11/23 14:48:13 Mode: BULK (load all into memory)
+2026/11/23 14:48:13 Random seed: 11142
+2026/11/23 14:48:13 Data dir: (not set — datafile paths resolve against CWD and may be absolute)
+2026/11/23 14:48:13 Models loaded: 2
+2026/11/23 14:48:13 Enabled models: 2
+2026/11/23 14:48:13   - age_increment (priority: 1)
+2026/11/23 14:48:13   - mortality (priority: 2)
+2026/11/23 14:48:13 
+2026/11/23 14:48:13 ════════════════════════════════════════════════════════
+2026/11/23 14:48:13   Lua Script Pre-Flight Validation
+2026/11/23 14:48:13 ════════════════════════════════════════════════════════
+2026/11/23 14:48:13 
+2026/11/23 14:48:13   ✅ age_increment                  (priority: 1)
+2026/11/23 14:48:13   ✅ mortality                      (priority: 2)
+2026/11/23 14:48:13 
+2026/11/23 14:48:13 ════════════════════════════════════════════════════════
+2026/11/23 14:48:13   ✅ All 2 models validated successfully
+2026/11/23 14:48:13   ⏱  Validation took 0s
+2026/11/23 14:48:13 ════════════════════════════════════════════════════════
+2026/11/23 14:48:13 
+2026/11/23 14:48:13 
+2026/11/23 14:48:13 ════════════════════════════════════════════════════════
+2026/11/23 14:48:13   Runtime Validation: Column Names vs CSV
+2026/11/23 14:48:13 ════════════════════════════════════════════════════════
+2026/11/23 14:48:13 
+2026/11/23 14:48:13   CSV columns: person_id, age, sex, area_id, alive
+2026/11/23 14:48:13 
+2026/11/23 14:48:13   ✅ age_increment                  (priority: 1)
+2026/11/23 14:48:13   ✅ mortality                      (priority: 2)
+2026/11/23 14:48:13 
+2026/11/23 14:48:13 ════════════════════════════════════════════════════════
+2026/11/23 14:48:13   ✅ All 2 models reference valid columns
+2026/11/23 14:48:13 ════════════════════════════════════════════════════════
+2026/11/23 14:48:13 
+2026/11/23 14:48:13 
 --- Using Bulk Processing (load all into memory) ---
-Loaded 10 individuals with 5 columns
-
+2026/11/23 14:48:13 Loaded 10 individuals with 5 columns
+2026/11/23 14:48:13 
 ═══ Iteration 1/5 ═══
-  ▶ aging
-  ▶ mortality
-...
-
+2026/11/23 14:48:13   ▶ Executing: age_increment (priority: 1, seed: 11142)
+2026/11/23 14:48:13   ▶ Executing: mortality (priority: 2, seed: 11143)
+2026/11/23 14:48:13 
+═══ Iteration 2/5 ═══
+2026/11/23 14:48:13   ▶ Executing: age_increment (priority: 1, seed: 12142)
+2026/11/23 14:48:13   ▶ Executing: mortality (priority: 2, seed: 12143)
+2026/11/23 14:48:13 
+═══ Iteration 3/5 ═══
+2026/11/23 14:48:13   ▶ Executing: age_increment (priority: 1, seed: 13142)
+2026/11/23 14:48:13   ▶ Executing: mortality (priority: 2, seed: 13143)
+2026/11/23 14:48:13 
+═══ Iteration 4/5 ═══
+2026/11/23 14:48:13   ▶ Executing: age_increment (priority: 1, seed: 14142)
+2026/11/23 14:48:13   ▶ Executing: mortality (priority: 2, seed: 14143)
+2026/11/23 14:48:13 
+═══ Iteration 5/5 ═══
+2026/11/23 14:48:13   ▶ Executing: age_increment (priority: 1, seed: 15142)
+2026/11/23 14:48:13   ▶ Executing: mortality (priority: 2, seed: 15143)
+2026/11/23 14:48:13 
 ═══ Simulation Complete ═══
-Results saved to output.csv
+2026/11/23 14:48:13 Results saved to output.csv
+
 ```
+
+The output shows the experimental setup. Hekate checks your code. Here all of the code is validated. It then shows ecah iteration and the seed for the random number generated used
 
 ### Step 4: Open the Result
 
-Open `output.csv` in any spreadsheet app or text editor. You'll see the same 10 people, but **5 years older**, with an `income` column added, and some will have died:
+Open `output.csv` in any spreadsheet app or text editor. You'll see the same 10 people, but **5 years older**, and some will have died:
 
 ```csv
 person_id,age,sex,area_id,alive
-1,30,F,1,true
-2,35,M,1,true
-3,50,F,1,true
-4,73,M,1,true
-5,87,F,1,false   ← died
-6,7,M,1,true
-7,20,F,1,true
-8,40,M,1,true
-9,60,F,1,true
-10,75,M,1,true
+i01,30,F,1,true
+i02,35,M,1,true
+i03,50,F,1,true
+i04,71,M,1,false   ← died
+i05,87,F,1,true
+i06,7,M,1,true
+i07,20,F,1,true
+i08,40,M,1,true
+i09,60,F,1,false   ← died
+i10,75,M,1,true
 ```
 
 
-**That's it.** You've just run a demographic microsimulation in under 5 minutes.
+**That's it.** You've just written and run a demographic microsimulation in under 5 minutes.
 
 ### ✅ Verify Reproducibility
 
@@ -328,7 +360,7 @@ cp output.csv run2.csv
 diff run1.csv run2.csv   # no differences, ever
 ```
 
-Try changing `random_seed: 42` to `random_seed: 999`. Different results — but still reproducible.
+Try changing `random_seed: 1142` to `random_seed: 999`. Different results — but still reproducible.
 
 ### Using Streaming Mode
 

@@ -26,17 +26,7 @@ No complex programming, no compilation - just simple instructions that read like
 
 ---
 
-## New in Hekate: Streaming Mode for Large Populations
 
-Hekate now supports **Streaming Mode**, which processes populations area-by-area instead of loading everything into memory. This means:
-
-- **Memory usage stays low** (~20-50MB) regardless of population size
-- **Simulate millions or billions** of people on standard hardware
-- **Perfect for large-scale** demographic simulations
-
-For this tutorial, we'll use the traditional **Bulk Mode** (load everything into memory) which is simpler and faster for small populations. But we'll also show you how to enable Streaming Mode for larger populations.
-
----
 
 ## Why Lua Code Inside YAML?
 
@@ -140,16 +130,16 @@ First, let's create a small population to work with. Create a file called `popul
 
 ```csv
 person_id,age,sex,area_id,alive
-1,25,F,1,true
-2,30,M,1,true
-3,45,F,1,true
-4,68,M,1,true
-5,82,F,1,true
-6,2,M,1,true
-7,15,F,1,true
-8,35,M,1,true
-9,55,F,1,true
-10,70,M,1,true
+i01,25,F,1,true
+i02,30,M,1,true
+i03,45,F,1,true
+i04,68,M,1,true
+i05,82,F,1,true
+i06,2,M,1,true
+i07,15,F,1,true
+i08,35,M,1,true
+i09,55,F,1,true
+i10,70,M,1,true
 ```
 
 This gives us 10 individuals with various ages. The columns are:
@@ -226,35 +216,111 @@ hekate config_aging.yaml
 You should see output similar to this:
 
 ```
-2024/01/15 10:00:00 ═══ Hekate: Microsimulation Engine ═══
-2024/01/15 10:00:00 Iterations: 5
-2024/01/15 10:00:00 Population file: population.csv
-2024/01/15 10:00:00 ID column: person_id
-2024/01/15 10:00:00 Mode: BULK (load all into memory)
-2024/01/15 10:00:00 Models loaded: 1
-2024/01/15 10:00:00 Loaded 10 individuals with 4 columns
-2024/01/15 10:00:00 Columns: [person_id age sex area_id alive]
-2024/01/15 10:00:00 Enabled models: 1
-2024/01/15 10:00:00   - age_increment (priority: 1)
-
-2024/01/15 10:00:00 ═══ Iteration 1/5 ═══
-2024/01/15 10:00:00   ▶ age_increment
-
-2024/01/15 10:00:00 ═══ Iteration 2/5 ═══
-2024/01/15 10:00:00   ▶ age_increment
-
-2024/01/15 10:00:00 ═══ Iteration 3/5 ═══
-2024/01/15 10:00:00   ▶ age_increment
-
-2024/01/15 10:00:00 ═══ Iteration 4/5 ═══
-2024/01/15 10:00:00   ▶ age_increment
-
-2024/01/15 10:00:00 ═══ Iteration 5/5 ═══
-2024/01/15 10:00:00   ▶ age_increment
-
-2024/01/15 10:00:00 ═══ Simulation Complete ═══
-2024/01/15 10:00:00 Results saved to population_aged.csv
+./hekate-linux-amd64 config_aging.yaml 
+2026/11/23 15:10:31 ═══ Hekate: Microsimulation Engine ═══
+2026/11/23 15:10:31 Iterations: 5
+2026/11/23 15:10:31 Population file: population.csv
+2026/11/23 15:10:31 ID column: person_id
+2026/11/23 15:10:31 Mode: BULK (load all into memory)
+2026/11/23 15:10:31 Random seed: 42
+2026/11/23 15:10:31 Data dir: (not set — datafile paths resolve against CWD and may be absolute)
+2026/11/23 15:10:31 Models loaded: 1
+2026/11/23 15:10:31 Enabled models: 1
+2026/11/23 15:10:31   - age_increment (priority: 1)
+2026/11/23 15:10:31 
+2026/11/23 15:10:31 ════════════════════════════════════════════════════════
+2026/11/23 15:10:31   Lua Script Pre-Flight Validation
+2026/11/23 15:10:31 ════════════════════════════════════════════════════════
+2026/11/23 15:10:31 
+2026/11/23 15:10:31   ✅ age_increment                  (priority: 1)
+2026/11/23 15:10:31 
+2026/11/23 15:10:31 ════════════════════════════════════════════════════════
+2026/11/23 15:10:31   ✅ All 1 models validated successfully
+2026/11/23 15:10:31   ⏱  Validation took 0s
+2026/11/23 15:10:31 ════════════════════════════════════════════════════════
+2026/11/23 15:10:31 
+2026/11/23 15:10:31 
+2026/11/23 15:10:31 ════════════════════════════════════════════════════════
+2026/11/23 15:10:31   Runtime Validation: Column Names vs CSV
+2026/11/23 15:10:31 ════════════════════════════════════════════════════════
+2026/11/23 15:10:31 
+2026/11/23 15:10:31   CSV columns: person_id, age, sex, area_id, alive
+2026/11/23 15:10:31 
+2026/11/23 15:10:31   ✅ age_increment                  (priority: 1)
+2026/11/23 15:10:31 
+2026/11/23 15:10:31 ════════════════════════════════════════════════════════
+2026/11/23 15:10:31   ✅ All 1 models reference valid columns
+2026/11/23 15:10:31 ════════════════════════════════════════════════════════
+2026/11/23 15:10:31 
+2026/11/23 15:10:31 
+--- Using Bulk Processing (load all into memory) ---
+2026/11/23 15:10:31 Loaded 10 individuals with 5 columns
+2026/11/23 15:10:31 
+═══ Iteration 1/5 ═══
+2026/11/23 15:10:31   ▶ Executing: age_increment (priority: 1, seed: 42)
+2026/11/23 15:10:31 
+═══ Iteration 2/5 ═══
+2026/11/23 15:10:31   ▶ Executing: age_increment (priority: 1, seed: 1042)
+2026/11/23 15:10:31 
+═══ Iteration 3/5 ═══
+2026/11/23 15:10:31   ▶ Executing: age_increment (priority: 1, seed: 2042)
+2026/11/23 15:10:31 
+═══ Iteration 4/5 ═══
+2026/11/23 15:10:31   ▶ Executing: age_increment (priority: 1, seed: 3042)
+2026/11/23 15:10:31 
+═══ Iteration 5/5 ═══
+2026/11/23 15:10:31   ▶ Executing: age_increment (priority: 1, seed: 4042)
+2026/11/23 15:10:31 
+═══ Simulation Complete ═══
+2026/11/23 15:10:31 Results saved to population_aged.csv
 ```
+
+This tells you all about your experiment.
+### Experiment setup 
+```
+2026/11/23 15:10:31 ═══ Hekate: Microsimulation Engine ═══
+2026/11/23 15:10:31 Iterations: 5
+2026/11/23 15:10:31 Population file: population.csv
+2026/11/23 15:10:31 ID column: person_id
+2026/11/23 15:10:31 Mode: BULK (load all into memory)
+2026/11/23 15:10:31 Random seed: 42
+2026/11/23 15:10:31 Data dir: (not set — datafile paths resolve against CWD and may be absolute)
+2026/11/23 15:10:31 Models loaded: 1
+2026/11/23 15:10:31 Enabled models: 1
+2026/11/23 15:10:31   - age_increment (priority: 1)
+```
+### Code and data validation
+```
+2026/11/23 15:10:31 
+2026/11/23 15:10:31 ════════════════════════════════════════════════════════
+2026/11/23 15:10:31   Lua Script Pre-Flight Validation
+2026/11/23 15:10:31 ════════════════════════════════════════════════════════
+2026/11/23 15:10:31 
+2026/11/23 15:10:31   ✅ age_increment                  (priority: 1)
+2026/11/23 15:10:31 
+2026/11/23 15:10:31 ════════════════════════════════════════════════════════
+2026/11/23 15:10:31   ✅ All 1 models validated successfully
+2026/11/23 15:10:31   ⏱  Validation took 0s
+2026/11/23 15:10:31 ════════════════════════════════════════════════════════
+2026/11/23 15:10:31 
+2026/11/23 15:10:31 
+2026/11/23 15:10:31 ════════════════════════════════════════════════════════
+2026/11/23 15:10:31   Runtime Validation: Column Names vs CSV
+2026/11/23 15:10:31 ════════════════════════════════════════════════════════
+2026/11/23 15:10:31 
+2026/11/23 15:10:31   CSV columns: person_id, age, sex, area_id, alive
+2026/11/23 15:10:31 
+2026/11/23 15:10:31   ✅ age_increment                  (priority: 1)
+2026/11/23 15:10:31 
+2026/11/23 15:10:31 ════════════════════════════════════════════════════════
+2026/11/23 15:10:31   ✅ All 1 models reference valid columns
+2026/11/23 15:10:31 ════════════════════════════════════════════════════════
+2026/11/23 15:10:31 
+2026/11/23 15:10:31 
+```
+Hekate checks data and your code. It makes sure that the model, in this case an aging model, is written in correct Lua syntax. If it is not, it will tell you where it went wrong. It also checks that your data matches your code.   
+
+The Yamal is explained below, so don't worry if this looks strange
 
 ---
 
@@ -264,98 +330,33 @@ Open `population_aged.csv`:
 
 ```csv
 person_id,age,sex,area_id,alive
-1,30,F,1,true
-2,35,M,1,true
-3,50,F,1,true
-4,73,M,1,true
-5,87,F,1,true
-6,7,M,1,true
-7,20,F,1,true
-8,40,M,1,true
-9,60,F,1,true
-10,75,M,1,true
+i01,30,F,1,true
+i02,35,M,1,true
+i03,50,F,1,true
+i04,73,M,1,true
+i05,87,F,1,true
+i06,7,M,1,true
+i07,20,F,1,true
+i08,40,M,1,true
+i09,60,F,1,true
+i10,75,M,1,true
+
 ```
 
 Notice that everyone has aged exactly 5 years:
-- Person 1: 25 → 30
-- Person 2: 30 → 35
-- Person 3: 45 → 50
-- Person 4: 68 → 73
-- Person 5: 82 → 87
-- Person 6: 2 → 7
-- Person 7: 15 → 20
-- Person 8: 35 → 40
-- Person 9: 55 → 60
-- Person 10: 70 → 75
+- Person i01: 25 → 30
+- Person i02: 30 → 35
+- Person i03: 45 → 50
+- Person i04: 68 → 73
+- Person i05: 82 → 87
+- Person i06: 2 → 7
+- Person i07: 15 → 20
+- Person i08: 35 → 40
+- Person i09: 55 → 60
+- Person i10: 70 → 75
 
 ---
 
-## Optional: Running with Streaming Mode
-
-If you have a large population (1M+ people), you can use Streaming Mode to process it with minimal memory:
-
-```yaml
-# config_aging_streaming.yaml
-# Streaming mode for large populations
-
-simulation:
-  iterations: 5
-  population_file: "population.csv"
-  output_file: "final_output.csv"
-  random_seed: 42
-  verbose: true
-  id_column: "person_id"
-  area_column: "area_id"        # REQUIRED for streaming mode
-  streaming_mode: true          # Enable area-by-area processing
-
-models:
-  - name: "age_increment"
-    type: "lua_model"
-    priority: 1
-    enabled: true
-    parameters:
-      script: |
-        function transition(population, params)
-          for _, person in ipairs(population) do
-            if person.alive == true then
-              person.age = person.age + 1
-            end
-          end
-          return population
-        end
-```
-
-**Important:** For streaming mode, your CSV must be **sorted by `area_id`**:
-
-```csv
-person_id,age,sex,area_id,alive
-1,25,F,1,true
-2,30,M,1,true
-3,45,F,1,true
-... all area 1 people together ...
-11,25,F,2,true
-12,30,M,2,true
-... all area 2 people together ...
-```
-
-**When to use streaming mode:**
-- Population > 1 million people
-- Memory is limited (< 4GB)
-- Running on low-cost hardware
-- Large number of geographic areas
-
-**Output files in streaming mode:**
-
-```
-year_1.csv  → After year 1
-year_2.csv  → After year 2
-...
-final_output.csv → Copy of last year's file
-```
-
-These are working files: Hekate writes them as it processes each year, then copies the last one to `output_file` and deletes them at the end of the run. If you want per-iteration snapshots that persist, use bulk mode with `output_every_iteration: true` (see the README).
-
----
 
 ## Understanding Your Configuration
 
@@ -368,7 +369,7 @@ simulation:
   iterations: 5                    # Run for 5 years
   population_file: "population.csv" # Input population
   output_file: "population_aged.csv" # Output after aging
-  random_seed: 42                   # For reproducibility
+  random_seed: 1142                   # For reproducibility
   verbose: true                     # Show detailed output
   id_column: "person_id"            # REQUIRED: Unique identifier column
   # Optional for streaming mode:
@@ -380,7 +381,7 @@ This tells Hekate:
 - **How many times** to run the model (`iterations: 5`)
 - **Where to read** the population from (`population_file`)
 - **Where to save** the results (`output_file`)
-- **What random seed** to use for reproducible results (`random_seed: 42`)
+- **What random seed** to use for reproducible results (`random_seed: 1142`)
 - **Whether to show detailed output** (`verbose: true`)
 - **Which column is the unique identifier** (`id_column: "person_id"`)
 
@@ -478,7 +479,21 @@ function my_model(population, params)
   end
   return population
 end
+```
+**Output**
+In the output Hekate will pick this up
+```lua
+2026/11/23 15:24:04 ════════════════════════════════════════════════════════
+2026/11/23 15:24:04   Lua Script Pre-Flight Validation
+2026/11/23 15:24:04 ════════════════════════════════════════════════════════
+2026/11/23 15:24:04 
+2026/11/23 15:24:04   ❌ age_increment                  (priority: 1)
+2026/11/23 15:24:04        └─ script does not define a 'transition(population, params)' function
+2026/11/23 15:24:04 
+2026/11/23 15:24:04 ════════════════════════════════════════════════════════
+```
 
+```
 -- ✅ CORRECT - Hekate finds this
 function transition(population, params)
   for _, person in ipairs(population) do
@@ -566,8 +581,8 @@ This is a crucial question: **"How does `person.age` connect to my CSV column ca
 **1. Your CSV file:**
 ```csv
 person_id,age,sex,area_id,alive
-1,25,F,1,true
-2,30,M,1,true
+i01,25,F,1,true
+i02,30,M,1,true
 ```
 
 **2. Hekate loads each row as a Lua table:**
@@ -576,7 +591,7 @@ When Hekate reads row 1, it creates a table like this:
 
 ```lua
 {
-  person_id = 1,
+  person_id = "i01",
   age = 25,
   sex = "F",
   area_id = 1,
@@ -623,11 +638,24 @@ person.alive      -- Returns true
 **Why does this matter?** If you mistype a column name, your script will fail. For example:
 
 ```lua
--- ❌ WRONG - CSV has 'alive' but we wrote 'Alive'
-if person.Alive == true then
+-- ❌ WRONG - CSV has 'age' but we wrote 'Age'
+if person.alive == true then
   person.age = person.age + 1
 end
+```
+Again Hekate will pick this up
+```
+2026/11/23 15:28:42 ════════════════════════════════════════════════════════
+2026/11/23 15:28:42   Runtime Validation: Column Names vs CSV
+2026/11/23 15:28:42 ════════════════════════════════════════════════════════
+2026/11/23 15:28:42 
+2026/11/23 15:28:42   CSV columns: person_id, age, sex, area_id, alive
+2026/11/23 15:28:42 
+2026/11/23 15:28:42   ❌ age_increment                  (priority: 1)
+2026/11/23 15:28:42        └─ column 'Age' not found (did you mean 'age'?)
 
+```
+```
 -- ✅ CORRECT - matches CSV header exactly
 if person.alive == true then
   person.age = person.age + 1
@@ -714,18 +742,6 @@ Now let's put it all together. The configuration has two main sections:
 
 ---
 
-## Performance and Scalability
-
-Hekate can handle populations of any size:
-
-| Mode | Memory Usage | Best For |
-|------|--------------|----------|
-| **Bulk** | ~2MB per 1000 people | Small populations (<1M), speed |
-| **Streaming** | ~20-50MB constant | Large populations (1M+), memory efficiency |
-
-**With streaming mode, Hekate can simulate millions or billions of people on standard hardware!**
-
----
 
 ## What You've Accomplished
 
@@ -738,7 +754,6 @@ Congratulations! You've successfully:
 5. ✅ Understood how Lua connects to your CSV data
 6. ✅ Learned that model functions must be called `transition`
 7. ✅ Understood why the `id_column` is required
-8. ✅ Learned about Streaming Mode for large populations
 
 You now know the basic workflow for using Hekate.
 

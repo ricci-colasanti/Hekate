@@ -1,0 +1,11 @@
+person_id,age,sex,area_id,alive
+i01,28,F,1,true
+i02,33,M,1,true
+i03,48,F,1,true
+i04,71,M,1,true
+i05,85,F,1,true
+i06,5,M,1,true
+i07,18,F,1,true
+i08,38,M,1,true
+i09,58,F,1,true
+i10,73,M,1,true
