@@ -1,10 +1,6 @@
 # Tutorial 6: Using Hekate's Statistical Toolkit
 
-Here's the complete tutorial, ready to save as `tutorials/tutorial6_stats.md`:
 
----
-
-```markdown
 # Hekate Tutorial 6: Using Hekate's Statistical Toolkit
 
 ## Overview
